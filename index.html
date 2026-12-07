@@ -293,7 +293,7 @@ $("reset").onclick=e=>{
   if(b.dataset.sure){S=fresh();save();b.textContent=T.reset;delete b.dataset.sure;$("story").hidden=true;render(true)}
   else{b.dataset.sure="1";b.textContent=T.sure;setTimeout(()=>{b.textContent=T.reset;delete b.dataset.sure},3000)}
 };
-$("start").onclick=()=>{audio();$("title").hidden=true;if(S.done)showEnd()};
+$("start").onclick=()=>{audio();$("title").hidden=true};
 if(S.found.length)$("start").textContent=T.cont;
 
 // device shake (works where the browser allows motion sensors)
