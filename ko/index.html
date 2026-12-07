@@ -238,12 +238,23 @@ function shakeSound(){
   // swings follow the shaker animation (0.9s): shaka, shaka, shaka...
   [0,0.13,0.26,0.39,0.52,0.65,0.78].forEach((s,i)=>rattle(ac,t+s,i<5?0.9:0.9-(i-4)*0.25));
 }
+// the shaker swing is drawn with JavaScript, so it still moves when the PC or the page turns CSS animations off
+const SW=[[0,0,0],[.15,-22,-6],[.3,20,0],[.45,-18,-4],[.6,16,0],[.75,-10,0],[.9,6,0],[1,0,0]];
+function wobble(sv){
+  const t0=performance.now();
+  (function f(now){
+    const p=Math.min(1,Math.max(0,(now-t0)/900));let i=0;while(i<SW.length-2&&p>SW[i+1][0])i++;
+    const a=SW[i],b=SW[i+1],e=.5-Math.cos(Math.PI*(p-a[0])/(b[0]-a[0]))/2;
+    sv.style.transform=p<1?`rotate(${a[1]+(b[1]-a[1])*e}deg) translateY(${a[2]+(b[2]-a[2])*e}px)`:"";
+    if(p<1)requestAnimationFrame(f);
+  })(t0);
+}
 let busy=false;
 function doShake(){
   if(busy||S.showing||S.ready||S.done)return;busy=true;shakeSound();
-  const sv=$("shaker");sv.classList.remove("shaking");void sv.offsetWidth;sv.classList.add("shaking");
+  wobble($("shaker"));
   setTimeout(()=>{$("liq").style.background=color(R[step()][3])},450);
-  setTimeout(()=>{busy=false;sv.classList.remove("shaking");resolveMix()},950);
+  setTimeout(()=>{busy=false;resolveMix()},950);
 }
 // the shaker itself: click / tap it, or grab it and move it back and forth (mouse or finger)
 let drag=null;
