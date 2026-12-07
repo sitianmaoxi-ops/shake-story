@@ -27,7 +27,8 @@ button.sub{min-height:40px;border:1px solid var(--line);border-radius:12px;backg
 .slot img,.chip img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 .plus{font-size:24px;font-weight:900;color:var(--mute)}
 .shk{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
-.shk img{position:relative;height:100%;max-height:300px;width:auto;transform-origin:50% 85%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+.shk{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.shk.grab{cursor:grabbing}
+.shk img{position:relative;height:100%;max-height:300px;width:auto;transform-origin:50% 85%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));-webkit-user-drag:none;pointer-events:none}
 #liq{position:absolute;left:50%;top:50%;width:180px;height:70%;transform:translate(-50%,-50%);border-radius:50%;background:var(--accent);filter:blur(30px);opacity:.4;transition:background .5s}
 .shaking{animation:shake .9s ease-in-out}
 @keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-22deg) translateY(-6px)}30%{transform:rotate(20deg)}45%{transform:rotate(-18deg) translateY(-4px)}60%{transform:rotate(16deg)}75%{transform:rotate(-10deg)}90%{transform:rotate(6deg)}}
@@ -244,6 +245,28 @@ function doShake(){
   setTimeout(()=>{$("liq").style.background=color(R[step()][3])},450);
   setTimeout(()=>{busy=false;sv.classList.remove("shaking");resolveMix()},950);
 }
+// the shaker itself: click / tap it, or grab it and move it back and forth (mouse or finger)
+let drag=null;
+function endDrag(go){if(!drag)return;drag=null;$("shk").classList.remove("grab");$("shaker").style.transform="";if(go)doShake()}
+$("shk").addEventListener("pointerdown",e=>{
+  if(busy||S.showing||S.ready||S.done)return;audio();
+  drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,dir:0,turns:0};
+  try{$("shk").setPointerCapture(e.pointerId)}catch(_){}
+  $("shk").classList.add("grab");e.preventDefault();
+});
+$("shk").addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.lx,dy=e.clientY-drag.ly,tx=e.clientX-drag.x,ty=e.clientY-drag.y;
+  $("shaker").style.transform=`translate(${tx*.4}px,${ty*.4}px) rotate(${Math.max(-25,Math.min(25,tx*.3))}deg)`;
+  const big=Math.max(Math.abs(dx),Math.abs(dy));if(big<4)return;
+  drag.lx=e.clientX;drag.ly=e.clientY;
+  const d=Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):2*Math.sign(dy);
+  if(drag.dir&&d===-drag.dir){drag.turns++;if(AC)rattle(AC,AC.currentTime+0.01,0.8)}
+  drag.dir=d;
+  if(drag.turns>=4)endDrag(true);
+});
+$("shk").addEventListener("pointerup",()=>endDrag(true));
+$("shk").addEventListener("pointercancel",()=>endDrag(false));
 function resolveMix(){
   const i=step(),r=R[i];
   S.found.push(i);S.log.push([S.ch,r[4]]);
