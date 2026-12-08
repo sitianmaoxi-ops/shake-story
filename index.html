@@ -191,7 +191,7 @@ function render(anim){
   const main=$("main");
   if(showing){
     const r=lastR();
-    $("rpic").src=IMG[r[3]]||"";$("rpic").hidden=!IMG[r[3]];$("rpic").alt=r[4];
+    $("rpic").src=IMG[r[3]]||"";$("rpic").hidden=!IMG[r[3]];$("rpic").alt=r[4];requestAnimationFrame(fitPic);
     $("rname").textContent=r[3];$("rname").style.color=color(r[3]);$("rtext").textContent=r[4];
     if(anim){$("result").classList.remove("appear");void $("result").offsetWidth;$("result").classList.add("appear")}
     main.textContent=S.done?T.seeEnd:S.ready?T.goCh(S.ch+1,CH[S.ch+1].name):T.next;
@@ -298,6 +298,13 @@ function onMain(){
   doShake();
 }
 function showEnd(){fillLog($("endLog"));$("end").hidden=false}
+// keep the result picture in its own shape on every browser (sizes set in px, never stretched)
+function fitPic(){const i=$("rpic"),b=i.parentElement;if(!i.naturalWidth||!b.clientWidth)return;
+  const s=Math.min(b.clientWidth/i.naturalWidth,b.clientHeight/i.naturalHeight,1);
+  i.style.width=Math.floor(i.naturalWidth*s)+"px";i.style.height=Math.floor(i.naturalHeight*s)+"px"}
+$("rpic").addEventListener("load",fitPic);
+if(window.ResizeObserver){const picRO=new ResizeObserver(fitPic);picRO.observe($("rpic").parentElement)}
+window.addEventListener("resize",fitPic);
 $("main").onclick=onMain;
 $("openStory").onclick=openStory;
 $("closeStory").onclick=()=>{$("story").hidden=true};
